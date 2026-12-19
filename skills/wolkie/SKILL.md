@@ -5,9 +5,11 @@ description: Deploy and operate web apps, APIs, always-on workers, private inter
 
 # Wolkie
 
-Wolkie (`https://wolkie.app`) is a European Platform-as-a-Service (PaaS) for coding agents and small teams. Workloads, builds, managed PostgreSQL, opt-in PostgREST, managed Valkey, S3 object storage, and logs stay inside European Union jurisdiction. Idle web apps sleep at zero and wake in milliseconds inside isolated gVisor sandboxes.
+Wolkie (`https://wolkie.app`) is a European Platform-as-a-Service (PaaS) for coding agents and small teams. Workloads, builds, managed PostgreSQL, opt-in PostgREST, managed Valkey, S3 object storage, and logs stay inside European Union jurisdiction. Idle web apps sleep and wake on request. Background workers stay running without a public web port.
 
 ## Quick Setup
+
+Early access is free for approved teams. Request approval at https://app.wolkie.app or accept a workspace invitation before deploying. Guest invitations only grant access to the shared app.
 
 1. Install the CLI:
    ```bash
@@ -111,13 +113,15 @@ wolkie feedback list --app my-app --status open
 
 Wolkie's MCP server exposes two tools over Streamable HTTP with OAuth 2.1 + PKCE:
 
-1. `search`: query the embedded typed TypeScript `wolkie.*` SDK signatures, routes, and examples.
+1. `search`: read the in-process catalog of typed TypeScript `wolkie.*` SDK signatures, routes, and examples.
 2. `execute`: run multi-step TypeScript/JavaScript workflows against the pre-injected `wolkie` SDK with top-level `await` and `return`.
 
-Safety boundaries enforced by the server:
-- `execute` runs inside an ephemeral `--network=none` gVisor sandbox with zero raw credentials.
-- Irreversible deletions and privileged account, admin, token, or workspace mutations are blocked at both the SDK catalog and the host RPC bridge; use the CLI or dashboard (`https://app.wolkie.app`) when a human intentionally deletes an app or custom domain.
-- Browser session cookies are rejected on `/mcp`; authenticate with OAuth 2.1 Bearer tokens.
+Review permissions and tool results before using production data.
+
+- `execute` runs in a `--network=none` gVisor sandbox. The host holds the caller's bearer token and checks permissions on each SDK call.
+- With write permissions, workflows can deploy to production, update settings and swap databases. MCP blocks direct app and domain deletion and plaintext secret export.
+- The connected client receives results, including any logs and feedback screenshots you return. Its AI provider may process them outside the EU.
+- Authenticate with OAuth 2.1 or an API bearer token. Wolkie rejects browser session cookies on `/mcp`.
 
 ## Configuration (`wolkie.toml`)
 
