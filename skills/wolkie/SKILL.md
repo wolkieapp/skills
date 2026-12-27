@@ -11,22 +11,24 @@ Wolkie (`https://wolkie.app`) is a European Platform-as-a-Service (PaaS) for cod
 
 Early access is free for approved teams. Request approval at https://app.wolkie.app or accept a workspace invitation before deploying. Guest invitations only grant access to the shared app.
 
-1. Install the CLI:
+Run these steps in order; each step is safe to re-run:
+
+1. Check whether `wolkie` is installed; if missing, install the CLI:
    ```bash
-   curl -fsSL https://wolkie.app/install.sh | sh
+   command -v wolkie >/dev/null || curl -fsSL https://wolkie.app/install.sh | sh
    ```
-2. Sign in (browser OAuth 2.1 PKCE, or headless device flow on SSH/remote hosts):
+2. Check sign-in status with `wolkie whoami`. If signed out, run `wolkie login` (or `wolkie login --device` when there is no browser or over SSH) and pause for the user to approve sign-in in the browser. If the user's account is not approved yet, direct them to request early access at `https://app.wolkie.app` or accept a workspace invitation:
    ```bash
-   wolkie login
-   # Headless / SSH:
+   wolkie whoami || wolkie login
+   # Headless / SSH without a browser:
    wolkie login --device
-   wolkie whoami
    ```
-3. Connect installed coding agents to Wolkie's Streamable HTTP Code Mode MCP server (`https://api.wolkie.app/mcp`):
+3. Connect installed coding agents to Wolkie's Streamable HTTP Code Mode MCP server (`https://api.wolkie.app/mcp`) and verify status:
    ```bash
    wolkie mcp install
    wolkie mcp status
    ```
+4. Inspect the current folder and ask the user to confirm the app name and visibility (default `private` for internal tools) before deploying anything.
 
 ## Live Discovery First
 
@@ -93,6 +95,9 @@ wolkie env set API_KEY=sk_live_example --app my-app
 wolkie domains add app.example.eu --app my-app
 wolkie domains verify app.example.eu --app my-app
 wolkie domains primary app.example.eu --app my-app
+wolkie domains ls --app my-app
+wolkie domains redirect my-app.wolkie.dev app.example.eu --app my-app
+wolkie domains serve my-app.wolkie.dev --app my-app
 
 # Logs, status, and zero-downtime region migration
 wolkie logs --app my-app --follow
@@ -119,7 +124,7 @@ Wolkie's MCP server exposes two tools over Streamable HTTP with OAuth 2.1 + PKCE
 Review permissions and tool results before using production data.
 
 - `execute` runs in a `--network=none` gVisor sandbox. The host holds the caller's bearer token and checks permissions on each SDK call.
-- With write permissions, workflows can deploy to production, update settings and swap databases. MCP blocks direct app and domain deletion and plaintext secret export.
+- With write permissions, workflows can deploy to production, update settings and swap databases. MCP blocks direct app and domain deletion. App secret values are write-only. Use `wolkie.env.list` to check keys and scopes.
 - The connected client receives results, including any logs and feedback screenshots you return. Its AI provider may process them outside the EU.
 - Authenticate with OAuth 2.1 or an API bearer token. Wolkie rejects browser session cookies on `/mcp`.
 
