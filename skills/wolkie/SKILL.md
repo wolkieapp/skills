@@ -62,6 +62,10 @@ wolkie deploy chart.tsx --app q3-chart --visibility private
 
 Unnamed single-file drops default to `unlisted` (`noindex`) with an unguessable slug. Pass `--visibility private` whenever content requires authenticated access.
 
+If Wolkie is verifying a rollback, do not repeat it or report an outcome. Follow the new deployment ID with the printed `wolkie deploys` command. In Code Mode, catch HTTP `409` with `error.code === "rollback_verifying"` and check `wolkie.apps.getDeploy(name, error.body.deploy_id)` until `live` or `failed`. Rethrow other errors.
+
+If a timeout or interruption leaves you without a receipt, check pending and recent deployments before any new rollback. Run `wolkie deploys --app <name>` or inspect `pending_deploy_id` and `recent_deploys` from `await wolkie.apps.get(name)` in a new `execute` call. Follow a pending ID with `await wolkie.apps.getDeploy(name, pending_deploy_id)`. The latest deployment can belong to another request.
+
 ### Private internal tools and guests
 
 ```bash
